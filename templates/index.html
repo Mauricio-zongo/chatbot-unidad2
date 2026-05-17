@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Educativo Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="contenedor">
+        <header>
+            <i class="fa-solid fa-robot"></i>
+            <h1>Asistente Educativo</h1>
+        </header>
+        
+        <div id="chat">
+            <div class="mensaje bot">
+                <i class="fa-solid fa-circle-user"></i>
+                <p>¡Hola! Soy tu asistente de Groq. ¿En qué puedo ayudarte hoy?</p>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="mensaje" placeholder="Escribe tu duda académica..." onkeypress="if(event.key==='Enter') enviarMensaje()">
+            <button onclick="enviarMensaje()">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+<script>
+async function enviarMensaje() {
+    let input = document.getElementById("mensaje");
+    let mensaje = input.value.trim();
+    if(!mensaje) return;
+
+    let chat = document.getElementById("chat");
+    
+    // Pinta el mensaje del Usuario en pantalla
+    chat.innerHTML += `
+        <div class="mensaje usuario">
+            <p>${mensaje}</p>
+        </div>`;
+    
+    input.value = "";
+    chat.scrollTop = chat.scrollHeight;
+
+    // Crear indicador visual de "Escribiendo..."
+    let loading = document.createElement("div");
+    loading.className = "mensaje bot";
+    loading.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <p>Escribiendo...</p>`;
+    chat.appendChild(loading);
+    chat.scrollTop = chat.scrollHeight;
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ mensaje: mensaje }) // Sincronizado en español
+        });
+        const data = await response.json();
+        
+        loading.remove(); // Quita el indicador de carga
+        
+        // Pinta la respuesta real del bot en pantalla
+        chat.innerHTML += `
+            <div class="mensaje bot">
+                <i class="fa-solid fa-robot"></i>
+                <p>${data.respuesta}</p> 
+            </div>`;
+    } catch (e) {
+        loading.innerHTML = "<p>Error de conexión</p>";
+    }
+    chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
